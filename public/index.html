@@ -1,0 +1,21 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Royal Razors: join the queue</title>
+<style>body{margin:0;font:16px/1.5 system-ui;background:#174c37;color:#172e25}main{max-width:420px;margin:auto;padding:24px 16px}h1{color:#fff;font:700 2.2rem/1.1 Georgia,serif}p.lead{color:#dee7e0}
+.t{background:#fff;border-radius:6px;padding:20px;border-top:8px dashed #e3b75f}label{display:block;margin-bottom:12px}input,select,button{box-sizing:border-box;width:100%;font:inherit;padding:11px;margin-top:4px}button{background:#206c4e;color:#fff;border:0;border-radius:6px}#no{font:700 6rem/1 Georgia;text-align:center}a{color:inherit}</style>
+<main><h1>Your place in line can wait for you</h1><p class="lead">Royal Razors. Join from here, no app needed. <span id="wait"></span></p>
+<form class="t" id="join"><label>Name<input id="name" required maxlength="70"></label><label>Phone number<input id="phone" type="tel" required></label>
+<label>Service<select id="service"><option>Haircut<option>Shave<option>Haircut and shave<option>Hair coloring<option>Other</select></label><label>Barber<select id="barber"><option value="">Any available barber</select></label>
+<p>We’ll call when your turn is close and confirm the small deposit. Your name and number are used to run the queue. <a href="/staff#privacy">Privacy notice</a></p><button>Join the queue</button><p id="err" role="alert"></p></form>
+<section class="t" id="ticket" hidden aria-live="polite"><p>Your number</p><div id="no"></div><h2 id="status"></h2><p id="ahead"></p><p>Keep your phone nearby. You can wait here or in the shop.</p><button id="again" hidden>Join again</button></section></main>
+<script>
+const $=i=>document.getElementById(i);let token=localStorage.getItem('ticket');
+async function tick(){
+ if(!token){const s=await(await fetch('/api/shop')).json();$('wait').textContent=s.waiting+' waiting now.';const v=$('barber').value;$('barber').length=1;s.barbers.forEach(b=>$('barber').add(new Option(b.name,b.id)));$('barber').value=v;return}
+ const r=await fetch('/api/ticket/'+token);if(r.status===404)return reset();const t=await r.json();
+ $('join').hidden=true;$('ticket').hidden=false;$('no').textContent=t.no;$('status').textContent=t.status;$('ahead').textContent=t.ahead===null?'':t.ahead+' ahead of you';$('again').hidden=!/Finished|No longer/.test(t.status);
+}
+function reset(){localStorage.removeItem('ticket');token=null;$('ticket').hidden=true;$('join').hidden=false;tick()}
+$('again').onclick=reset;
+$('join').onsubmit=async e=>{e.preventDefault();const r=await fetch('/api/join',{method:'POST',body:JSON.stringify({name:$('name').value,phone:$('phone').value,service:$('service').value,preferred:Number($('barber').value)||null})}),j=await r.json();
+ if(!r.ok)return $('err').textContent=j.error;localStorage.setItem('ticket',token=j.token);tick()};
+tick();setInterval(tick,5000);
+</script></html>

@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QueueDesk</title>
+<meta name="description" content="QueueDesk queue management for barbershops">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+ <div class="brand"><div class="brandmark" aria-hidden="true">✂</div><div><strong>QueueDesk</strong><span>Barbershop queue</span></div></div>
+ <nav class="tabs" aria-label="Main">
+  <a href="#queue">Queue</a><a href="#customers">Customers</a><a href="#barbers">Barbers</a><a href="#finance">Finance</a>
+ </nav>
+ <div class="top-actions">
+  <button class="button ghost" id="undoButton" disabled>Undo</button>
+  <button class="button ghost" id="resetButton">Reset day</button>
+  <button class="button primary register" id="addButton">＋ Add customer</button>
+ </div>
+</header>
+
+<main>
+<section data-view="queue">
+ <div class="headline"><div><h1>Queue board</h1><p id="dayLabel"></p></div><div class="summary" id="summary"></div></div>
+ <p class="notice" id="oldDay" hidden></p>
+ <section class="board" id="board" aria-label="Barbers and late customers"></section>
+ <section class="main-panel" aria-labelledby="mainTitle">
+  <div class="main-header"><div><h2 id="mainTitle">Main queue <span class="count" id="mainCount">0</span></h2><p>Every new customer waits here first.</p></div><span class="queue-note">First in, first served</span></div>
+  <div class="main-queue" id="mainQueue" data-zone="main"></div>
+ </section>
+</section>
+
+<section data-view="customers" hidden>
+ <div class="headline"><div><h1>Customers</h1><p>Everyone who has been registered at this shop.</p></div></div>
+ <div class="panel">
+  <div class="panel-head"><h2><span id="custCount">0</span> customers</h2><input class="search" id="custSearch" type="search" placeholder="Search name or number" aria-label="Search customers"></div>
+  <div id="custList"></div>
+ </div>
+</section>
+
+<section data-view="barbers" hidden>
+ <div class="headline"><div><h1>Barbers</h1><p>Who worked today, and when.</p></div></div>
+ <div class="panel"><div class="panel-head"><h2>Today's shifts</h2></div><div id="shiftList"></div></div>
+ <div class="panel"><div class="panel-head"><h2>Coming to this page</h2><span class="tag">Outline</span></div>
+  <ul class="plan">
+   <li><strong>Barber profiles</strong><span>Name, contact number and the services each barber offers.</span></li>
+   <li><strong>Shift history</strong><span>Past days, with a way to correct a wrong time in or time out.</span></li>
+   <li><strong>Work summary</strong><span>Customers served and average service time per barber.</span></li>
+   <li><strong>Share setup</strong><span>Each barber's share, used by the Finance page.</span></li>
+  </ul></div>
+</section>
+
+<section data-view="finance" hidden>
+ <div class="headline"><div><h1>Finance</h1><p>Works out each person's share at the end of the day.</p></div></div>
+ <div class="panel"><div class="panel-head"><h2>How it will work</h2><span class="tag">Outline</span></div>
+  <ol class="plan">
+   <li><strong>Record the payment</strong><span>When a customer is finished, staff enter the amount paid and how it was paid.</span></li>
+   <li><strong>Take out shop costs</strong><span>Supplies, rent or other expenses, if the shop deducts them before sharing.</span></li>
+   <li><strong>Apply the sharing rule</strong><span>Each barber's and the shop's share is calculated from the shop's own rule.</span></li>
+   <li><strong>Close the day</strong><span>A list of who gets how much, checked and confirmed by the owner before it is saved.</span></li>
+  </ol></div>
+</section>
+
+<section data-view="privacy" hidden>
+ <article class="policy">
+  <h1>Privacy notice</h1>
+  <p class="notice">Draft. The shop's details must be completed and the text reviewed before it is used with real customers.</p>
+  <p>This notice explains how the shop uses your personal information when you join its queue, in line with the Data Privacy Act of 2012 (Republic Act No. 10173).</p>
+  <h2>Who is responsible</h2>
+  <p>The barbershop decides how your information is used. QueueDesk provides the queue system and handles the information for the shop.</p>
+  <p>Shop name, address and privacy contact: to be completed by the shop.</p>
+  <h2>What is collected</h2>
+  <ul><li>Your name, and your phone number if you choose to give it</li><li>Your service, preferred barber and style preferences</li><li>Your visit times, the barber who served you, and whether a deposit was received</li></ul>
+  <p>Staff should not record health details or other sensitive information in the preferences box.</p>
+  <h2>Why it is used</h2>
+  <ul><li>To manage the queue and call you when it is your turn</li><li>To remember your preferences for your next visit</li><li>To keep the shop's service records</li></ul>
+  <p>Your information is not sold, and is not used for advertising unless you agree to it separately.</p>
+  <h2>How long it is kept</h2>
+  <p>Retention period: to be decided by the shop. Information that is no longer needed is deleted or made anonymous.</p>
+  <h2>Who can see it</h2>
+  <p>Authorized shop staff, and QueueDesk when needed to run or support the system. Service providers that store the data: to be listed before launch.</p>
+  <h2>Your rights</h2>
+  <p>You may ask to see, correct or delete your information, object to its use, or request a copy. Contact the shop to do so. You may also file a complaint with the National Privacy Commission.</p>
+ </article>
+</section>
+
+<footer class="legend"><span><i class="deposit-key"></i> Deposit received</span><span>Test version, so please don't enter real customer details. <a href="#privacy">Privacy notice</a></span></footer>
+</main>
+
+<dialog id="addDialog" aria-labelledby="addTitle">
+ <div class="dialog-header"><h2 id="addTitle">Add customer</h2><button type="button" class="close" data-close="addDialog" aria-label="Close">×</button></div>
+ <div id="stepWho">
+  <div class="dialog-body">
+   <div class="seg" role="tablist"><button type="button" role="tab" id="tabSearch" aria-controls="paneSearch">Search</button><button type="button" role="tab" id="tabRegister" aria-controls="paneRegister">Register</button></div>
+   <div id="paneSearch" role="tabpanel" aria-labelledby="tabSearch" class="results-wrap">
+    <label>Find a customer<input id="findInput" type="search" placeholder="Name or phone number" autocomplete="off"></label>
+    <p class="hint" id="findHint" style="margin:10px 0 8px"></p>
+    <div class="results" id="findResults"></div>
+   </div>
+   <form id="registerForm" role="tabpanel" aria-labelledby="tabRegister" style="display:grid;gap:15px">
+    <label>Full name<input required maxlength="70" id="regName" autocomplete="off"></label>
+    <label>Phone number <small>Optional</small><input maxlength="30" id="regPhone" type="tel" placeholder="09XX XXX XXXX" autocomplete="off"></label>
+    <div class="warn" id="regDuplicate" hidden></div>
+    <p class="hint">Let the customer know their details are saved for the queue and future visits.</p>
+    <button class="button primary" type="submit">Continue</button>
+   </form>
+  </div>
+ </div>
+ <form id="stepVisit" hidden>
+  <div class="dialog-body">
+   <div class="chosen"><span id="visitWho"></span><button type="button" class="linkish" id="changeWho">Change</button></div>
+   <label>Service<select id="visitService" required></select></label>
+   <label>Preferred barber<select id="visitBarber"></select></label>
+   <label>Customer preference <small>Optional. Saved for the next visit.</small><textarea id="visitNotes" maxlength="300" placeholder="Low fade, scissors on top"></textarea></label>
+   <label class="check"><input type="checkbox" id="visitDeposit"><span>Deposit received</span><i class="deposit-key"></i></label>
+  </div>
+  <div class="dialog-footer"><button class="button secondary" type="button" data-close="addDialog">Cancel</button><button class="button primary" type="submit">Add to queue</button></div>
+ </form>
+</dialog>
+
+<dialog id="detailsDialog" aria-labelledby="detailTitle"><form id="detailsForm">
+ <div class="dialog-header"><div><h2 id="detailTitle">Customer details</h2><p id="detailPosition"></p></div><button type="button" class="close" data-close="detailsDialog" aria-label="Close">×</button></div>
+ <div class="dialog-body">
+  <label>Full name<input required maxlength="70" id="detailName"></label>
+  <label>Phone number<input maxlength="30" id="detailPhone" type="tel"></label>
+  <label>Service<select id="detailService"></select></label>
+  <label>Preferred barber<select id="detailPreferred"></select></label>
+  <label>Customer preference<textarea id="detailNotes" maxlength="300"></textarea></label>
+  <label class="check"><input type="checkbox" id="detailDeposit"><span>Deposit received</span><i class="deposit-key"></i></label>
+ </div>
+ <div class="dialog-footer detail-footer"><button type="button" id="removeCustomer" class="button subtle danger">Remove from queue</button><button type="button" id="callCustomer" class="button secondary">Call</button><button class="button primary" type="submit">Save changes</button></div>
+</form></dialog>
+
+<dialog id="profileDialog" aria-labelledby="profileTitle"><form id="profileForm">
+ <div class="dialog-header"><div><h2 id="profileTitle"></h2><p id="profileSince"></p></div><button type="button" class="close" data-close="profileDialog" aria-label="Close">×</button></div>
+ <div class="dialog-body">
+  <label>Full name<input required maxlength="70" id="profName"></label>
+  <label>Phone number<input maxlength="30" id="profPhone" type="tel"></label>
+  <label>Customer preference<textarea id="profNotes" maxlength="300"></textarea></label>
+  <h3 class="subhead">Recent visits</h3><ul class="history" id="profHistory"></ul>
+ </div>
+ <div class="dialog-footer detail-footer"><button type="button" id="deleteProfile" class="button subtle danger">Delete customer</button><button class="button primary" type="submit">Save changes</button></div>
+</form></dialog>
+
+<dialog id="deleteDialog" aria-labelledby="deleteTitle"><div class="dialog-header"><h2 id="deleteTitle">Delete this customer?</h2><button type="button" class="close" data-close="deleteDialog" aria-label="Close">×</button></div><div class="dialog-body"><p class="modal-copy">Their name, number and preference are erased. Past visits stay in the shop's counts without a name.</p></div><div class="dialog-footer"><button type="button" class="button secondary" data-close="deleteDialog">Cancel</button><button type="button" id="confirmDelete" class="button danger-solid">Delete customer</button></div></dialog>
+
+<dialog id="barberDialog" aria-labelledby="barberTitle"><form id="barberForm">
+ <div class="dialog-header"><div><h2 id="barberTitle">Add barber</h2><p id="barberWhere"></p></div><button type="button" class="close" data-close="barberDialog" aria-label="Close">×</button></div>
+ <div class="dialog-body"><label>Barber<select id="barberPick"></select></label><label id="newBarberField">Name<input id="barberName" maxlength="40" autocomplete="off"></label><p class="hint">Time in is recorded now. Time out is recorded when you tap Leave.</p></div>
+ <div class="dialog-footer"><button type="button" class="button secondary" data-close="barberDialog">Cancel</button><button type="submit" class="button primary">Start shift</button></div>
+</form></dialog>
+
+<dialog id="lateDialog" aria-labelledby="lateTitle"><form id="lateForm"><div class="dialog-header"><div><h2 id="lateTitle">Mark customer late</h2><p id="lateWho"></p></div><button type="button" class="close" data-close="lateDialog" aria-label="Close">×</button></div><div class="dialog-body"><label>Grace period (minutes)<input id="graceInput" type="number" step="1" min="0" max="180" value="5" required><small>The seat is held until they arrive, time runs out, or you tap Serve now.</small></label></div><div class="dialog-footer"><button type="button" class="button secondary" data-close="lateDialog">Cancel</button><button type="submit" class="button warning">Mark late</button></div></form></dialog>
+
+<dialog id="extendDialog" aria-labelledby="extendTitle"><form id="extendForm"><div class="dialog-header"><div><h2 id="extendTitle">Extend grace period</h2><p id="extendWho"></p></div><button type="button" class="close" data-close="extendDialog" aria-label="Close">×</button></div><div class="dialog-body"><label>Extend by (minutes)<input id="extendMinutes" type="number" step="1" min="1" max="180" value="5" required></label></div><div class="dialog-footer"><button type="button" class="button secondary" data-close="extendDialog">Cancel</button><button type="submit" class="button primary">Extend</button></div></form></dialog>
+
+<dialog id="graceDialog" aria-labelledby="graceTitle"><div class="dialog-header"><h2 id="graceTitle">Late customer</h2><button type="button" class="close" data-close="graceDialog" aria-label="Close">×</button></div><div class="dialog-body"><p class="modal-copy">Tap Here to return them to the back of the main queue.</p></div><div class="dialog-footer detail-footer"><button type="button" id="removeLate" class="button subtle danger">Remove from queue</button><button type="button" id="callLate" class="button secondary">Call</button><button type="button" class="button primary" id="theyAreHere">Here</button></div></dialog>
+
+<dialog id="leaveDialog" aria-labelledby="leaveTitle"><div class="dialog-header"><div><h2 id="leaveTitle">Barber leaving</h2><p id="leaveText"></p></div><button type="button" class="close" data-close="leaveDialog" aria-label="Close">×</button></div><div class="dialog-body"><p class="modal-copy">Waiting customers go back to the front of the main queue in the same order.</p></div><div class="dialog-footer"><button type="button" class="button secondary" id="leaveReturn">Return all and leave</button><button type="button" class="button primary" id="leaveFinish">Finish current and leave</button></div></dialog>
+
+<dialog id="resetDialog" aria-labelledby="resetTitle"><div class="dialog-header"><h2 id="resetTitle">Reset the day?</h2><button type="button" class="close" data-close="resetDialog" aria-label="Close">×</button></div><div class="dialog-body"><p class="modal-copy" id="resetText"></p><p class="modal-copy">Your customer list and past visits are kept.</p></div><div class="dialog-footer"><button type="button" class="button secondary" data-close="resetDialog">Cancel</button><button type="button" id="confirmReset" class="button danger-solid">Reset day</button></div></dialog>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="app.js"></script><script src="sync.js"></script>
+</body>
+</html>
